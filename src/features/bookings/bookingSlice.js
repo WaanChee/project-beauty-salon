@@ -1,79 +1,169 @@
 import { createSlice, createAsyncThunk } from "@reduxjs/toolkit";
-import axios from "axios";
+import {
+  collection,
+  getDocs,
+  addDoc,
+  updateDoc,
+  deleteDoc,
+  doc,
+  query,
+  where,
+  orderBy,
+  serverTimestamp,
+  Timestamp,
+} from "firebase/firestore";
+import { db } from "../../firebase";
 
-const API_URL =
-  "https://eb392aa9-9b22-4ac4-b3cc-7f8d369efa1e-00-3asbq4cs361u6.pike.replit.dev";
-
-// Async action to fetch all bookings (for admin view later)
+// ============================================
+// FETCH all bookings
+// ============================================
 export const fetchBookings = createAsyncThunk(
   "bookings/fetchBookings",
   async (_, { rejectWithValue }) => {
     try {
-      const response = await axios.get(`${API_URL}/bookings`);
-      return response.data;
+      const bookingsRef = collection(db, "bookings");
+      const q = query(bookingsRef, orderBy("createdAt", "desc"));
+      const querySnapshot = await getDocs(q);
+
+      const bookings = [];
+      querySnapshot.forEach((doc) => {
+        bookings.push({
+          id: doc.id,
+          ...doc.data(),
+        });
+      });
+
+      return bookings;
     } catch (error) {
-      return rejectWithValue(
-        error.response?.data || "Failed to fetch bookings"
-      );
+      return rejectWithValue(error.message);
     }
   }
 );
 
-// Async action to create a new booking (with customer info)
+// ============================================
+// CREATE new booking
+// ============================================
 export const createBooking = createAsyncThunk(
   "bookings/createBooking",
   async (bookingData, { rejectWithValue }) => {
     try {
-      // bookingData now includes: title, description, date, time, customer_name, customer_email, customer_phone
-      const response = await axios.post(`${API_URL}/bookings`, bookingData);
-      return response.data;
+      const {
+        user_name,
+        user_email,
+        user_phone,
+        title,
+        description,
+        date,
+        time,
+      } = bookingData;
+
+      // Step 1: Check if user exists by email
+      const usersRef = collection(db, "users");
+      const q = query(usersRef, where("email", "==", user_email));
+      const userSnapshot = await getDocs(q);
+
+      let userId;
+      let userData;
+
+      if (!userSnapshot.empty) {
+        // User exists - get the first one
+        const userDoc = userSnapshot.docs[0];
+        userId = userDoc.id;
+        userData = userDoc.data();
+      } else {
+        // Create new user
+        const newUserRef = await addDoc(collection(db, "users"), {
+          name: user_name,
+          email: user_email,
+          phone_number: user_phone,
+          createdAt: serverTimestamp(),
+        });
+        userId = newUserRef.id;
+        userData = {
+          name: user_name,
+          email: user_email,
+          phone_number: user_phone,
+        };
+      }
+
+      // Step 2: Create booking with user info (denormalized for faster reads)
+      const newBooking = await addDoc(collection(db, "bookings"), {
+        title,
+        description: description || "",
+        date,
+        time,
+        status: "Pending",
+        userId,
+        user_name: userData.name,
+        user_email: userData.email,
+        user_phone: userData.phone_number,
+        createdAt: serverTimestamp(),
+      });
+
+      // Return the booking with generated ID
+      return {
+        id: newBooking.id,
+        title,
+        description,
+        date,
+        time,
+        status: "Pending",
+        userId,
+        user_name: userData.name,
+        user_email: userData.email,
+        user_phone: userData.phone_number,
+      };
     } catch (error) {
-      return rejectWithValue(
-        error.response?.data || "Failed to create booking"
-      );
+      return rejectWithValue(error.message);
     }
   }
 );
 
-// Async action to update a booking
+// ============================================
+// UPDATE booking
+// ============================================
 export const updateBooking = createAsyncThunk(
   "bookings/updateBooking",
   async ({ id, bookingData }, { rejectWithValue }) => {
     try {
-      const response = await axios.put(
-        `${API_URL}/bookings/${id}`,
-        bookingData
-      );
-      return response.data;
+      const bookingRef = doc(db, "bookings", id);
+
+      await updateDoc(bookingRef, {
+        title: bookingData.title,
+        description: bookingData.description,
+        date: bookingData.date,
+        time: bookingData.time,
+        status: bookingData.status,
+      });
+
+      return { id, ...bookingData };
     } catch (error) {
-      return rejectWithValue(
-        error.response?.data || "Failed to update booking"
-      );
+      return rejectWithValue(error.message);
     }
   }
 );
 
-// Async action to delete a booking
+// ============================================
+// DELETE booking
+// ============================================
 export const deleteBooking = createAsyncThunk(
   "bookings/deleteBooking",
   async (id, { rejectWithValue }) => {
     try {
-      await axios.delete(`${API_URL}/bookings/${id}`);
+      await deleteDoc(doc(db, "bookings", id));
       return id;
     } catch (error) {
-      return rejectWithValue(
-        error.response?.data || "Failed to delete booking"
-      );
+      return rejectWithValue(error.message);
     }
   }
 );
 
 // Initial state
 const initialState = {
-  bookings: [], // Array of all bookings
-  loading: false, // Loading status
-  error: null, // Error message
-  successMessage: null, // Success message
+  bookings: [],
+  loading: false,
+  error: null,
+  successMessage: null,
 };
 
 // Create the slice
@@ -81,7 +171,6 @@ const bookingSlice = createSlice({
   name: "bookings",
   initialState,
   reducers: {
-    // Clear error and success messages
     clearMessages: (state) => {
       state.error = null;
       state.successMessage = null;
@@ -112,7 +201,7 @@ const bookingSlice = createSlice({
       })
       .addCase(createBooking.fulfilled, (state, action) => {
         state.loading = false;
-        state.bookings.push(action.payload);
+        state.bookings.unshift(action.payload); // Add to beginning
         state.successMessage = "Booking created successfully!";
       })
       .addCase(createBooking.rejected, (state, action) => {
@@ -132,7 +221,10 @@ const bookingSlice = createSlice({
           (b) => b.id === action.payload.id
         );
         if (index !== -1) {
-          state.bookings[index] = action.payload;
+          state.bookings[index] = {
+            ...state.bookings[index],
+            ...action.payload,
+          };
         }
         state.successMessage = "Booking updated successfully!";
       })

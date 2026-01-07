@@ -6,66 +6,102 @@ import {
   Button,
   Modal,
   Form,
+  Alert,
 } from "react-bootstrap";
 import { useState, useEffect } from "react";
-import axios from "axios";
+import {
+  signInWithEmailAndPassword,
+  createUserWithEmailAndPassword,
+} from "firebase/auth";
+import { auth } from "../firebase";
 import useLocalStorage from "use-local-storage";
 import { useNavigate } from "react-router-dom";
 import pic2 from "../assets/images/beauty-salon-login-page-bg.png";
 
-export default function Login() {
+export default function AuthPage() {
   const loginImage = pic2;
-  const API_URL =
-    "https://eb392aa9-9b22-4ac4-b3cc-7f8d369efa1e-00-3asbq4cs361u6.pike.replit.dev";
 
-  // Possible values: null (no modal shows), "Login", "SignUp"
+  // Modal state
   const [modalShow, setModalShow] = useState(null);
   const handleShowSignUp = () => setModalShow("SignUp");
   const handleShowLogin = () => setModalShow("Login");
 
-  const [username, setUsername] = useState("");
+  // Form state
+  const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [authToken, setAuthToken] = useLocalStorage("authToken", "");
+  const [error, setError] = useState("");
+  const [loading, setLoading] = useState(false);
 
   const navigate = useNavigate();
 
+  // Redirect if already logged in
   useEffect(() => {
     if (authToken) {
       navigate("/adminPage");
     }
   }, [authToken, navigate]);
 
+  // Handle Sign Up
   const handleSignUp = async (event) => {
     event.preventDefault();
+    setError("");
+    setLoading(true);
+
     try {
-      const response = await axios.post(`${API_URL}/signup`, {
-        username,
-        password,
-      });
-      console.log(response.data);
+      const userCredential = await createUserWithEmailAndPassword(
+        auth,
+        email,
+        password
+      );
+      const user = userCredential.user;
+
+      // Get Firebase token
+      const token = await user.getIdToken();
+      setAuthToken(token);
+
+      console.log("Sign up success!");
     } catch (error) {
       console.error(error);
+      setError(error.message);
+    } finally {
+      setLoading(false);
     }
   };
 
+  // Handle Login
   const handleLogin = async (event) => {
     event.preventDefault();
-    try {
-      const response = await axios.post(`${API_URL}/login`, {
-        username,
-        password,
-      });
+    setError("");
+    setLoading(true);
 
-      if (response.data && response.data.auth === true && response.data.token) {
-        setAuthToken(response.data.token);
-        console.log("Login success, token saved");
-      }
+    try {
+      const userCredential = await signInWithEmailAndPassword(
+        auth,
+        email,
+        password
+      );
+      const user = userCredential.user;
+
+      // Get Firebase token
+      const token = await user.getIdToken();
+      setAuthToken(token);
+
+      console.log("Login success!");
     } catch (error) {
       console.error(error);
+      setError(error.message);
+    } finally {
+      setLoading(false);
     }
   };
 
-  const handleClose = () => setModalShow(null);
+  const handleClose = () => {
+    setModalShow(null);
+    setError("");
+    setEmail("");
+    setPassword("");
+  };
 
   return (
     <Row>
@@ -75,7 +111,7 @@ export default function Login() {
 
       <Col sm={5} className="p-4">
         <h2 className="my-5" style={{ fontSize: 31 }}>
-          Beauty Salon
+          Beauty Salon Admin
         </h2>
 
         <Col sm={5} className="d-grid gap-2">
@@ -104,9 +140,15 @@ export default function Login() {
           <Modal.Body>
             <h2 className="mb-4" style={{ fontWeight: "bold" }}>
               {modalShow === "SignUp"
-                ? "Create your account"
+                ? "Create your admin account"
                 : "Log in to your account"}
             </h2>
+
+            {error && (
+              <Alert variant="danger" dismissible onClose={() => setError("")}>
+                {error}
+              </Alert>
+            )}
 
             <Form
               className="d-grid gap-2 px-5"
@@ -114,9 +156,11 @@ export default function Login() {
             >
               <Form.Group className="mb-3" controlId="formBasicEmail">
                 <Form.Control
-                  onChange={(event) => setUsername(event.target.value)}
-                  type="text"
-                  placeholder="Enter your username"
+                  onChange={(event) => setEmail(event.target.value)}
+                  type="email"
+                  placeholder="Enter your email"
+                  value={email}
+                  required
                 />
               </Form.Group>
 
@@ -125,11 +169,17 @@ export default function Login() {
                   onChange={(event) => setPassword(event.target.value)}
                   type="password"
                   placeholder="Enter your password"
+                  value={password}
+                  required
                 />
               </Form.Group>
 
-              <Button className="rounded-pill" type="submit">
-                {modalShow === "SignUp" ? "Sign up" : "Log in"}
+              <Button className="rounded-pill" type="submit" disabled={loading}>
+                {loading
+                  ? "Loading..."
+                  : modalShow === "SignUp"
+                  ? "Sign up"
+                  : "Log in"}
               </Button>
             </Form>
           </Modal.Body>
