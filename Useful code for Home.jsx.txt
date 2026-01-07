@@ -1,0 +1,152 @@
+import { Container, Row, Col, Button } from "react-bootstrap";
+import { useNavigate } from "react-router-dom";
+import pic1 from "../assets/images/beauty-salon-pic-1.png";
+
+export default function Home() {
+  const navigate = useNavigate();
+
+  const routeToBooking = () => {
+    navigate("/addBooking");
+  };
+  return (
+    <Container fluid="lg">
+      <h1 className="my-3">Salon Beauty!</h1>
+      <section
+        className="hero-section"
+        style={{
+          backgroundImage: `url(${pic1})`,
+          backgroundSize: "cover",
+          backgroundPosition: "center right",
+          minHeight: "500px",
+          position: "relative",
+          display: "flex",
+          alignItems: "center",
+          borderRadius: "12px",
+          overflow: "hidden",
+          boxShadow: "0 8px 30px rgba(20,20,20,0.06)",
+          marginBottom: "2rem",
+        }}
+      >
+        {/* Optional dark overlay for better text contrast */}
+        <div
+          style={{
+            position: "absolute",
+            top: 0,
+            left: 0,
+            right: 0,
+            bottom: 0,
+            background: "rgba(0,0,0,0.3)",
+          }}
+        />
+
+        <Container fluid className="position-relative h-100">
+          <Row
+            className="align-items-center h-100"
+            style={{ marginTop: "40px" }}
+          >
+            <Col md={7}>
+              <div
+                className="hero-content"
+                style={{
+                  position: "relative",
+                  zIndex: 2,
+                  background: "transparent",
+                  padding: "2.5rem",
+                  borderRadius: "12px",
+                  backdropFilter: "none",
+                }}
+              >
+                <h1
+                  style={{
+                    fontSize: "2.5rem",
+                    fontWeight: "bold",
+                    marginBottom: "1rem",
+                  }}
+                >
+                  Simple Salon Booking System
+                </h1>
+                <p className="text-muted mb-4" style={{ fontSize: "1.2rem" }}>
+                  Book haircuts and beauty services easily. No queues. No
+                  confusion.
+                </p>
+                <Button
+                  variant="dark"
+                  onClick={routeToBooking}
+                  size="lg"
+                  style={{ fontSize: "1.1rem", padding: "12px 30px" }}
+                >
+                  Create Booking
+                </Button>
+              </div>
+            </Col>
+            <Col md={5} />
+          </Row>
+        </Container>
+      </section>
+    </Container>
+  );
+}
+
+Option 2:
+import { Container, Row, Col, Button } from "react-bootstrap";
+import { useNavigate } from "react-router-dom";
+import pic1 from "../assets/images/beauty-salon-pic-1.png";
+
+export default function Home() {
+  const navigate = useNavigate();
+
+  const routeToBooking = () => {
+    navigate("/AddBooking");
+  };
+  return (
+    <Container fluid="lg">
+      <h1 className="my-3">Salon Beauty!</h1>
+      <div
+        className="hero-section"
+        style={{
+          backgroundImage: `url(${pic1})`,
+          backgroundSize: "cover",
+          backgroundPosition: "center",
+          height: "400px",
+          borderRadius: "12px",
+          position: "relative",
+        }}
+      >
+        <div
+          style={{
+            position: "x",
+            top: 0,
+            left: 0,
+            right: 0,
+            bottom: 0,
+            background: "rgba(0,0,0,0.4)",
+          }}
+        />
+
+        <Container className="h-100 position-relative">
+          <Row className="h-100 align-items-center">
+            <Col md={7}>
+              <div
+                style={{
+                  background: "transparent",
+                  padding: "2px",
+                  borderRadius: "8px",
+                }}
+              >
+                <h1>Simple Salon Booking System</h1>
+                <p className="text-muted mb-4">
+                  Book haircuts and beauty services easily. No queues. No
+                  confusion.
+                </p>
+                <Button variant="dark" onClick={routeToBooking}>
+                  Create Booking
+                </Button>
+              </div>
+            </Col>
+          </Row>
+        </Container>
+      </div>
+    </Container>
+  );
+}
+
