@@ -1,16 +1,57 @@
-# React + Vite
+# Beauty Salon Booking
 
-This template provides a minimal setup to get React working in Vite with HMR and some ESLint rules.
+A clean, modern booking experience for a beauty salon with admin management tools and Firebase-backed data.
 
-Currently, two official plugins are available:
+## Highlights
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Babel](https://babeljs.io/) (or [oxc](https://oxc.rs) when used in [rolldown-vite](https://vite.dev/guide/rolldown)) for Fast Refresh
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/) for Fast Refresh
+- Bookings flow with CRUD support
+- Admin dashboard and guarded routes
+- Firebase Auth and Firestore integration
+- Responsive UI with Bootstrap and React Bootstrap
 
-## React Compiler
+## Tech Stack
 
-The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
+- React + Vite
+- Redux Toolkit
+- React Router
+- Firebase (Auth, Firestore)
+- Bootstrap + Bootstrap Icons
 
-## Expanding the ESLint configuration
+## Getting Started
 
-If you are developing a production application, we recommend using TypeScript with type-aware lint rules enabled. Check out the [TS template](https://github.com/vitejs/vite/tree/main/packages/create-vite/template-react-ts) for information on how to integrate TypeScript and [`typescript-eslint`](https://typescript-eslint.io) in your project.
+1. Install dependencies
+   ```bash
+   npm install
+   ```
+2. Create a `.env` file in the project root
+   ```bash
+   VITE_API_KEY=your_api_key
+   VITE_AUTH_DOMAIN=your_auth_domain
+   VITE_PROJECT_ID=your_project_id
+   VITE_STORAGE_BUCKET=your_storage_bucket
+   VITE_MESSAGING_SENDER_ID=your_sender_id
+   VITE_APP_ID=your_app_id
+   ```
+3. Start the dev server
+   ```bash
+   npm run dev
+   ```
+
+## Scripts
+
+- `npm run dev` - Start the dev server
+- `npm run build` - Build for production
+- `npm run preview` - Preview the production build
+- `npm run lint` - Run ESLint
+
+## Project Structure
+
+- `src/pages` - Page-level routes
+- `src/components` - Reusable UI components
+- `src/features` - Redux slices and feature logic
+- `src/firebase.js` - Firebase setup
+
+## Notes
+
+- This project uses environment variables for Firebase config. Update `.env` before running locally.
+- Add a screenshot or demo link here to make the README stand out even more.

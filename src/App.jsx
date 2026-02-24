@@ -10,9 +10,7 @@ function Layout() {
     <>
       <Navbar bg="light" variant="light">
         <Container>
-          <Navbar.Brand href="/" style={{ fontWeight: "bold" }}>
-            Nova Grace!
-          </Navbar.Brand>
+          <Navbar.Brand href="/" style={{ fontWeight: "bold" }}></Navbar.Brand>
 
           {/* Hamburger for mobile */}
           <Navbar.Toggle aria-controls="main-nav" />
